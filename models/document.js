@@ -390,13 +390,17 @@ module.exports = {
   },
 
 
+  // Adds a user, or sets a new password if the username already exists.
+  // Other users are left alone.
   async addUser(username, password) {
     try {
-      // Lösche alle vorhandenen Benutzer
-      const deleteResult = db.prepare('DELETE FROM users').run();
-      console.log(`[DEBUG] ${deleteResult.changes} existing users deleted`);
-  
-      // Füge den neuen Benutzer hinzu
+      const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+      if (existing) {
+        db.prepare('UPDATE users SET password = ? WHERE id = ?').run(password, existing.id);
+        console.log(`[DEBUG] Password updated for user ${username}`);
+        return true;
+      }
+
       const result = insertUser.run(username, password);
       if (result.changes > 0) {
         console.log(`[DEBUG] User ${username} added`);
@@ -425,6 +429,12 @@ module.exports = {
       console.error('[ERROR] getting users:', error);
       return [];
     }
+  },
+
+  // Unlike getUsers() this throws on database errors, so access checks
+  // can fail closed instead of treating an error as "no users".
+  countUsers() {
+    return db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
   },
 
   async getProcessingTimeStats() {
