@@ -1141,7 +1141,7 @@ async getOrCreateDocumentType(name) {
 
       // Respect RESTRICT_TO_EXISTING_DOCUMENT_TYPES: never create new types when enabled
       if (process.env.RESTRICT_TO_EXISTING_DOCUMENT_TYPES === 'yes') {
-          console.log(`[DEBUG] Document type "${name}" not found and RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes - not creating it`);
+          console.log(`[DEBUG] Document type not found and RESTRICT_TO_EXISTING_DOCUMENT_TYPES=yes - not creating it`);
           return null;
       }
   
