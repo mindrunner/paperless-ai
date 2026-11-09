@@ -2074,7 +2074,6 @@ router.get('/manual/preview/:id', async (req, res) => {
       return tagName;
     }
     ));
-    console.log('Document Data:', document);
     res.json({ content: document.content, title: document.title, id: document.id, tags: document.tags });
   } catch (error) {
     console.error('Content fetch error:', error);
