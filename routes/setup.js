@@ -1617,7 +1617,6 @@ async function processDocument(doc, existingTags, existingCorrespondentList, exi
   }else{
     analysis = await aiService.analyzeDocument(content, existingTags, existingCorrespondentList, existingDocumentTypesList, doc.id, null, options);
   }
-  console.log('Repsonse from AI service:', analysis);
   if (analysis.error) {
     throw new Error(`[ERROR] Document analysis failed: ${analysis.error}`);
   }
@@ -3284,13 +3283,10 @@ router.post('/manual/playground', express.json(), async (req, res) => {
 router.post('/manual/updateDocument', express.json(), async (req, res) => {
   try {
     var { documentId, tags, correspondent, title } = req.body;
-    console.log("TITLE: ", title);
     // Convert all tags to names if they are IDs
     tags = await Promise.all(tags.map(async tag => {
-      console.log('Processing tag:', tag);
       if (!isNaN(tag)) {
         const tagName = await paperlessService.getTagTextFromId(Number(tag));
-        console.log('Converted tag ID:', tag, 'to name:', tagName);
         return tagName;
       }
       return tag;
@@ -3708,7 +3704,7 @@ router.post('/setup', express.json(), async (req, res) => {
                 data_type: field.data_type,
                 ...(field.currency && { currency: field.currency })
               });
-              console.log(`[SUCCESS] Created/found custom field: ${field.value}`);
+              console.log('[SUCCESS] Created/found custom field');
             }
           } catch (fieldError) {
             console.error(`[WARNING] Error creating custom field ${field.value}:`, fieldError);

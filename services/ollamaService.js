@@ -605,7 +605,6 @@ class OllamaService {
             }
 
             let jsonStr = jsonMatch[0];
-            console.log('Extracted JSON String:', jsonStr);
 
             try {
                 // Attempt to parse the JSON
