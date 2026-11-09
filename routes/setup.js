@@ -3047,7 +3047,7 @@ router.post('/manual/analyze', express.json(), async (req, res) => {
     let existingDocumentTypesList = existingDocumentTypes.map(docType => docType.name);
     
     if (!content || typeof content !== 'string') {
-      console.log('Invalid content received:', content);
+      console.log('Invalid content received, type:', typeof content);
       return res.status(400).json({ error: 'Valid content string is required' });
     }
 
@@ -3159,7 +3159,7 @@ router.post('/manual/playground', express.json(), async (req, res) => {
     const { content, existingTags, prompt, documentId } = req.body;
     
     if (!content || typeof content !== 'string') {
-      console.log('Invalid content received:', content);
+      console.log('Invalid content received, type:', typeof content);
       return res.status(400).json({ error: 'Valid content string is required' });
     }
 
