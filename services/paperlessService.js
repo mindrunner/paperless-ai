@@ -143,7 +143,7 @@ class PaperlessService {
         }
       });
       const newField = response.data;
-      console.log(`[DEBUG] Successfully created custom field "${fieldName}" with ID ${newField.id}`);
+      console.log(`[DEBUG] Successfully created custom field with ID ${newField.id}`);
       this.customFieldCache.set(fieldName.toLowerCase(), newField);
       return newField;
     } catch (error) { 
@@ -161,7 +161,6 @@ class PaperlessService {
   async getExistingCustomFields(documentId) {
     try {
       const response = await this.client.get(`/documents/${documentId}/`);
-      console.log('[DEBUG] Document response custom fields:', response.data.custom_fields);
       return response.data.custom_fields || [];
     } catch (error) {
       console.error(`[ERROR] fetching document ${documentId}:`, error.message);
@@ -174,7 +173,7 @@ class PaperlessService {
     
     const cachedField = this.customFieldCache.get(normalizedName);
     if (cachedField) {
-      console.log(`[DEBUG] Found custom field "${fieldName}" in cache with ID ${cachedField.id}`);
+      console.log(`[DEBUG] Found custom field in cache with ID ${cachedField.id}`);
       return cachedField;
     }
 
@@ -187,12 +186,12 @@ class PaperlessService {
 
       if (response.data.results.length > 0) {
         const foundField = response.data.results[0];
-        console.log(`[DEBUG] Found existing custom field "${fieldName}" via API with ID ${foundField.id}`);
+        console.log(`[DEBUG] Found existing custom field via API with ID ${foundField.id}`);
         this.customFieldCache.set(normalizedName, foundField);
         return foundField;
       }
     } catch (error) {
-      console.warn(`[ERROR] searching for custom field "${fieldName}":`, error.message);
+      console.warn(`[ERROR] searching for custom field:`, error.message);
     }
 
     return null;
@@ -258,7 +257,7 @@ class PaperlessService {
     // 1. Zuerst im Cache suchen
     const cachedTag = this.tagCache.get(normalizedName);
     if (cachedTag) {
-      console.log(`[DEBUG] Found tag "${tagName}" in cache with ID ${cachedTag.id}`);
+      console.log(`[DEBUG] Found tag in cache with ID ${cachedTag.id}`);
       return cachedTag;
     }
 
@@ -272,12 +271,12 @@ class PaperlessService {
 
       if (response.data.results.length > 0) {
         const foundTag = response.data.results[0];
-        console.log(`[DEBUG] Found existing tag "${tagName}" via API with ID ${foundTag.id}`);
+        console.log(`[DEBUG] Found existing tag via API with ID ${foundTag.id}`);
         this.tagCache.set(normalizedName, foundTag);
         return foundTag;
       }
     } catch (error) {
-      console.warn(`[ERROR] searching for tag "${tagName}":`, error.message);
+      console.warn(`[ERROR] searching for tag:`, error.message);
     }
 
     return null;
@@ -290,7 +289,7 @@ class PaperlessService {
       // Versuche zuerst, den Tag zu erstellen
       const response = await this.client.post('/tags/', { name: tagName });
       const newTag = response.data;
-      console.log(`[DEBUG] Successfully created tag "${tagName}" with ID ${newTag.id}`);
+      console.log(`[DEBUG] Successfully created tag with ID ${newTag.id}`);
       this.tagCache.set(normalizedName, newTag);
       return newTag;
     } catch (error) {
@@ -347,7 +346,7 @@ class PaperlessService {
       // Process regular tags
       for (const tagName of tagsArray) {
         if (!tagName || typeof tagName !== 'string') {
-          console.warn(`[DEBUG] Skipping invalid tag name: ${tagName}`);
+          console.warn(`[DEBUG] Skipping invalid tag name`);
           errors.push({ tagName, error: 'Invalid tag name' });
           continue;
         }
@@ -367,7 +366,7 @@ class PaperlessService {
           if (!tag && !restrictToExistingTags) {
             tag = await this.createTagSafely(tagName);
           } else if (!tag && restrictToExistingTags) {
-            console.log(`[DEBUG] Tag "${tagName}" does not exist and restrictions are enabled, skipping`);
+            console.log(`[DEBUG] Tag does not exist and restrictions are enabled, skipping`);
             errors.push({ tagName, error: 'Tag does not exist and restrictions are enabled' });
             continue;
           }
@@ -378,7 +377,7 @@ class PaperlessService {
           }
   
         } catch (error) {
-          console.error(`[ERROR] processing tag "${tagName}":`, error.message);
+          console.error(`[ERROR] processing tag:`, error.message);
           errors.push({ tagName, error: error.message });
         }
       }
@@ -963,14 +962,14 @@ class PaperlessService {
       const results = response.data.results;
       
       if (results.length === 0) {
-          console.log(`[DEBUG] No correspondent with "${id}" found`);
+          console.log(`[DEBUG] No correspondent found`);
           return null;
       }
       
       if (results.length > 1) {
           console.log(`[DEBUG] Multiple correspondents found:`);
           results.forEach(c => {
-              console.log(`- ID: ${c.id}, Name: ${c.name}`);
+              console.log(`- ID: ${c.id}, Name: (hidden)`);
           });
           return results;
       }
@@ -998,14 +997,14 @@ async searchForExistingCorrespondent(correspondent) {
       const results = response.data.results;
       
       if (results.length === 0) {
-          console.log(`[DEBUG] No correspondent with name "${correspondent}" found`);
+          console.log(`[DEBUG] No correspondent with that name found`);
           return null;
       }
       
       // Check for exact match in the results - thanks to @skius for the hint!
       const exactMatch = results.find(c => c.name.toLowerCase() === correspondent.toLowerCase());
       if (exactMatch) {
-          console.log(`[DEBUG] Found exact match for correspondent "${correspondent}" with ID ${exactMatch.id}`);
+          console.log(`[DEBUG] Found exact match for correspondent with ID ${exactMatch.id}`);
           return {
               id: exactMatch.id,
               name: exactMatch.name
@@ -1013,7 +1012,7 @@ async searchForExistingCorrespondent(correspondent) {
       }
 
       // No exact match found, return null
-      console.log(`[DEBUG] No exact match found for "${correspondent}"`);
+      console.log(`[DEBUG] No exact match found`);
       return null;
 
   } catch (error) {
@@ -1039,13 +1038,13 @@ async searchForExistingCorrespondent(correspondent) {
         console.log("[DEBUG] Response Correspondent Search: ", existingCorrespondent);
     
         if (existingCorrespondent) {
-            console.log(`[DEBUG] Found existing correspondent "${name}" with ID ${existingCorrespondent.id}`);
+            console.log(`[DEBUG] Found existing correspondent with ID ${existingCorrespondent.id}`);
             return existingCorrespondent;
         }
         
         // If we're restricting to existing correspondents and none was found, return null
         if (restrictToExistingCorrespondents) {
-            console.log(`[DEBUG] Correspondent "${name}" does not exist and restrictions are enabled, returning null`);
+            console.log(`[DEBUG] Correspondent does not exist and restrictions are enabled, returning null`);
             return null;
         }
     
@@ -1054,7 +1053,7 @@ async searchForExistingCorrespondent(correspondent) {
             const createResponse = await this.client.post('/correspondents/', { 
                 name: name 
             });
-            console.log(`[DEBUG] Created new correspondent "${name}" with ID ${createResponse.data.id}`);
+            console.log(`[DEBUG] Created new correspondent with ID ${createResponse.data.id}`);
             return createResponse.data;
         } catch (createError) {
             if (createError.response?.status === 400 && 
@@ -1070,14 +1069,14 @@ async searchForExistingCorrespondent(correspondent) {
                 );
               
                 if (justCreatedCorrespondent) {
-                    console.log(`[DEBUG] Retrieved correspondent "${name}" after constraint error with ID ${justCreatedCorrespondent.id}`);
+                    console.log(`[DEBUG] Retrieved correspondent after constraint error with ID ${justCreatedCorrespondent.id}`);
                     return justCreatedCorrespondent;
                 }
             }
             throw createError;
         }
     } catch (error) {
-        console.error(`[ERROR] Failed to process correspondent "${name}":`, error.message);
+        console.error(`[ERROR] Failed to process correspondent:`, error.message);
         throw error;
     }
 }
@@ -1093,14 +1092,14 @@ async searchForExistingDocumentType(documentType) {
       const results = response.data.results;
       
       if (results.length === 0) {
-          console.log(`[DEBUG] No document type with name "${documentType}" found`);
+          console.log(`[DEBUG] No document type with that name found`);
           return null;
       }
       
       // Check for exact match in the results
       const exactMatch = results.find(dt => dt.name.toLowerCase() === documentType.toLowerCase());
       if (exactMatch) {
-          console.log(`[DEBUG] Found exact match for document type "${documentType}" with ID ${exactMatch.id}`);
+          console.log(`[DEBUG] Found exact match for document type with ID ${exactMatch.id}`);
           return {
               id: exactMatch.id,
               name: exactMatch.name
@@ -1108,7 +1107,7 @@ async searchForExistingDocumentType(documentType) {
       }
 
       // No exact match found, return null
-      console.log(`[DEBUG] No exact match found for "${documentType}"`);
+      console.log(`[DEBUG] No exact match found`);
       return null;
 
   } catch (error) {
@@ -1126,7 +1125,7 @@ async getOrCreateDocumentType(name) {
       console.log("[DEBUG] Response Document Type Search: ", existingDocType);
   
       if (existingDocType) {
-          console.log(`[DEBUG] Found existing document type "${name}" with ID ${existingDocType.id}`);
+          console.log(`[DEBUG] Found existing document type with ID ${existingDocType.id}`);
           return existingDocType;
       }
   
@@ -1138,7 +1137,7 @@ async getOrCreateDocumentType(name) {
               match: "",  // Optional: Kann später angepasst werden
               is_insensitive: true
           });
-          console.log(`[DEBUG] Created new document type "${name}" with ID ${createResponse.data.id}`);
+          console.log(`[DEBUG] Created new document type with ID ${createResponse.data.id}`);
           return createResponse.data;
       } catch (createError) {
           if (createError.response?.status === 400 && 
@@ -1154,14 +1153,14 @@ async getOrCreateDocumentType(name) {
               );
             
               if (justCreatedDocType) {
-                  console.log(`[DEBUG] Retrieved document type "${name}" after constraint error with ID ${justCreatedDocType.id}`);
+                  console.log(`[DEBUG] Retrieved document type after constraint error with ID ${justCreatedDocType.id}`);
                   return justCreatedDocType;
               }
           }
           throw createError;
       }
   } catch (error) {
-      console.error(`[ERROR] Failed to process document type "${name}":`, error.message);
+      console.error(`[ERROR] Failed to process document type:`, error.message);
       throw error;
   }
 }
@@ -1299,7 +1298,7 @@ async getOrCreateDocumentType(name) {
           }
           
           if (!isValid(dateObject)) {
-            console.warn(`[WARN] Invalid date format: ${updates.created}, using fallback date: 01.01.1990`);
+            console.warn(`[WARN] Invalid date format, using fallback date: 01.01.1990`);
             dateObject = new Date(1990, 0, 1);
           }
       
@@ -1312,7 +1311,6 @@ async getOrCreateDocumentType(name) {
         }
       } catch (error) {
         console.warn('[WARN] Error parsing date:', error.message);
-        console.warn('[DEBUG] Received Date:', updates);
         updateData = {
           ...updates,
           created: format(new Date(1990, 0, 1), 'yyyy-MM-dd'),
@@ -1339,9 +1337,8 @@ async getOrCreateDocumentType(name) {
         console.warn(`[WARN] Title truncated to 128 characters for document ${documentId}`);
       }
       
-      console.log('[DEBUG] Final update data:', updateData);
       await this.client.patch(`/documents/${documentId}/`, updateData);
-      console.log(`[SUCCESS] Updated document ${documentId} with:`, updateData);
+      console.log(`[SUCCESS] Updated document ${documentId}`);
       return await this.getDocument(documentId);
     } catch (error) {
       console.log(error);
