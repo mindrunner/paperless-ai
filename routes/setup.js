@@ -138,9 +138,12 @@ const API_ENDPOINTS = ['/health'];
 let PUBLIC_ROUTES = [
   '/health',
   '/login',
-  '/logout',
-  '/setup'
+  '/logout'
 ];
+
+// The setup wizard creates the login user, so it has to work without a login
+// on a fresh install. Once a user exists it needs a login like every other page.
+const isSetupPath = (reqPath) => reqPath === '/setup' || reqPath.startsWith('/setup/');
 
 // Combined middleware to check authentication and setup
 router.use(async (req, res, next) => {
@@ -150,6 +153,18 @@ router.use(async (req, res, next) => {
   // Public route check
   if (PUBLIC_ROUTES.some(route => req.path.startsWith(route))) {
     return next();
+  }
+
+  // Initial setup: there is no user yet who could log in
+  if (isSetupPath(req.path)) {
+    try {
+      if (documentModel.countUsers() === 0) {
+        return next();
+      }
+    } catch (error) {
+      console.error('Error checking users for setup access:', error);
+      return res.status(500).send('Internal Server Error');
+    }
   }
 
   // API key authentication
@@ -3583,6 +3598,14 @@ router.get('/health', async (req, res) => {
  */
 router.post('/setup', express.json(), async (req, res) => {
   try {
+    // Second line of defence next to the middleware: once a user exists,
+    // only a logged-in user may run the setup again.
+    if (!req.user && documentModel.countUsers() > 0) {
+      return res.status(403).json({
+        error: 'Setup is already complete. Please log in to change the configuration.'
+      });
+    }
+
     const { 
       paperlessUrl, 
       paperlessToken,
